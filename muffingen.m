@@ -247,6 +247,7 @@ function [] = muffingen(POPT)
 %             *** v0.9.25 *************************************************
 %   24/02/20: fixes for high res SEDGEM grids by Alexandre Pohl
 %             *** v0.9.26 *************************************************
+%   26/08/22: added automatic repair of invalid polar island paths
 %   26/09/16: removed opt_makeents=true default
 %             *** v0.9.27 *************************************************
 %
@@ -804,6 +805,28 @@ if opt_makemask && (opt_filtermask || (par_min_oceann > 0))
     [so_farea,so_farearef] = fun_grid_calc_ftotarea(go_mask,go_lone,go_late);
     disp(['       * Revised land area fraction = ', num2str(1.0-so_farea)]);
     %
+end
+%
+% *** REPAIR POLAR ISLAND PATHS **************************************** %
+%
+if opt_makeocean
+    [loc_polar_fills,loc_polar_info] = find_grid_polepath( ...
+        go_mask,go_fmask,[],opt_makepoleswide);
+    if loc_polar_info.n_changed > 0
+        go_mask = go_mask - loc_polar_fills;
+        grid_ver = grid_ver + 1;
+        str_ver = num2str(grid_ver);
+        fprintf('       - Closed %i polar ocean cell(s) to preserve valid island paths:', ...
+            loc_polar_info.n_changed);
+        for n = 1:loc_polar_info.n_changed
+            fprintf(' (%i,%i)',loc_polar_info.changed_i(n), ...
+                jmax-loc_polar_info.changed_j(n)+1);
+        end
+        fprintf('\n');
+        if (opt_plots), plot_2dgridded(flipud(go_mask),2.0,'',[[str_dirout '/' str_nameout] '.omask_out.v' str_ver],['ocean mask out -- polar path constrained version ' str_ver]); end
+        [so_farea,so_farearef] = fun_grid_calc_ftotarea(go_mask,go_lone,go_late);
+        disp(['       * Revised land area fraction = ', num2str(1.0-so_farea)]);
+    end
 end
 %
 % *** ADJUST MASK -- USER! ********************************************** %

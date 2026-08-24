@@ -1,6 +1,9 @@
-function [n_paths,v_paths,n_islands,grid_paths] = find_grid_paths(grid_borders,n_islands,i_poles);
+function [n_paths,v_paths,n_islands,grid_paths] = find_grid_paths(grid_borders,n_islands,i_poles,opt_probe);
 %
 %%
+
+% Probe mode lets callers test path closure without disabling their diary.
+if nargin < 4, opt_probe = false; end
 
 % *********************************************************************** %
 % *** ELUCIDATE PATHS *************************************************** %
@@ -102,7 +105,7 @@ if (n_islands >= 2)
             loc_j = loc_j + 1;
         else
             disp(' *** Path follow failed (both E and S directions) :(');
-            diary off;
+            if ~opt_probe, diary off; end
             return;
         end
         % mark as searched
@@ -192,7 +195,7 @@ if (n_islands >= 2)
             disp(['     => create a 2 cell seperation of ocean, or join landmass to S. Pole.']);
             disp(['       (but there could be other issues ...)']);
             disp([' ']);
-            diary off;
+            if ~opt_probe, diary off; end
             error(['Error. \nFailed to complete path loop @ (',num2str(loc_i),',',num2str(loc_j),'): %s'],'Exiting ...');
             return;
         end

@@ -1,6 +1,9 @@
-function [grid_borders,opt_user]  = find_grid_borders_check(grid_borders,grid_mask,opt_user)
+function [grid_borders,opt_user]  = find_grid_borders_check(grid_borders,grid_mask,opt_user,opt_silent)
 %
 %%
+
+% Silent mode is used while testing candidate polar mask repairs.
+if nargin < 4, opt_silent = false; end
 
 % *********************************************************************** %
 % *** CHECK ISLANDS BORDERS ********************************************* %
@@ -48,7 +51,9 @@ for i = 2:imax+1
             % report issue
             % NOTE: IGNORE the first border as this will not become a path
             if ((isrch >= 3) && (gb_ex(j,i) > 1))
-                disp([' *** Problem with island path @ (',num2str(loc_i),',',num2str(jmax-loc_j+2),') ...']);
+                if ~opt_silent
+                    disp([' *** Problem with island path @ (',num2str(loc_i),',',num2str(jmax-loc_j+2),') ...']);
+                end
                 opt_user = true;
                 if (isrch == 3)
                     isrch  = 0;
@@ -67,7 +72,9 @@ for i = 2:imax+1
                                 gb_ex(j,i) = 0;
                                 grid_borders(loc_j-1,loc_i-1) = grid_borders(j-1,i-1);
                                 grid_borders(j-1,i-1) = 0;
-                                disp(['     ... junction was only a tripple junction and has now been fixed ... hopefully!']);
+                                if ~opt_silent
+                                    disp(['     ... junction was only a tripple junction and has now been fixed ... hopefully!']);
+                                end
                                 opt_user = false;
                                 break
                             else
@@ -76,7 +83,9 @@ for i = 2:imax+1
                         end
                     end
                 else
-                    disp([' *** User intevention required @ (',num2str(loc_i),',',num2str(jmax-loc_j+2),') to resolve problem with island path.']);
+                    if ~opt_silent
+                        disp([' *** User intevention required @ (',num2str(loc_i),',',num2str(jmax-loc_j+2),') to resolve problem with island path.']);
+                    end
                     opt_user = true;
                 end
             end
