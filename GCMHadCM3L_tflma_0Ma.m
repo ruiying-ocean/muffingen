@@ -85,7 +85,7 @@ opt_filtermask=false;           % [false/true] filter land-sea mask?
 opt_filtertopo=true;           % [false/true] filter topography?
 opt_makepoleswide=true;        % [false/true] force wide polar island zone
 par_polepath_Dmin=2500.0;      % [0-9999] S polar path along first all-ocean row >= this depth (m) (0=coast)
-par_topo_smooth=1;             % [0-9] bathymetry smoothing passes before levels are assigned (0=off)
+par_topo_smooth=0;             % [0-9] bathymetry smoothing passes before levels are assigned (0=off)
 par_min_oceann=15;             % [0-9999] minimum lake size (# cells)
 %
 % *** ENVIRONMENT/OTHER SETTINGS **************************************** %
